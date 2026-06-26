@@ -44,6 +44,29 @@
             </div>
           </div>
 
+          <div class="upload-zone small-upload-zone" id="faviconDropZone">
+            <input id="faviconFileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img">
+                <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
+                <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
+              </svg>
+            </div>
+            <h2>Attach favicon</h2>
+            <p>Optional. Favicon rows will use this file.</p>
+            <button class="secondary-button" type="button" id="pickFaviconButton">Choose file</button>
+          </div>
+
+          <div class="file-summary" id="faviconSummary" hidden>
+            <div class="source-preview">
+              <img id="faviconPreview" alt="Uploaded favicon preview" />
+            </div>
+            <div>
+              <strong id="faviconName"></strong>
+              <span id="faviconMeta"></span>
+            </div>
+          </div>
+
           <div class="control-group">
             <label for="baseName">Base file name</label>
             <input id="baseName" type="text" value="favicon" spellcheck="false" />
@@ -89,7 +112,7 @@
           <div class="output-header">
             <div>
               <h2>Generated assets</h2>
-              <p id="statusText">Upload a logo to begin.</p>
+              <p id="statusText">Upload a logo or favicon to begin.</p>
             </div>
             <button class="primary-button compact" id="downloadZipButton" type="button" disabled>
               <span aria-hidden="true">↓</span>

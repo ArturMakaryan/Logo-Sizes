@@ -10,12 +10,8 @@ const defaults = [
 ];
 
 const state = {
-  file: null,
-  sourceUrl: "",
-  sourceDataUrl: "",
-  sourceText: "",
-  sourceType: "",
-  sourceImage: null,
+  logo: createEmptySource(),
+  favicon: createEmptySource(),
   generated: [],
 };
 
@@ -23,10 +19,17 @@ const els = {
   dropZone: document.querySelector("#dropZone"),
   fileInput: document.querySelector("#fileInput"),
   pickFileButton: document.querySelector("#pickFileButton"),
+  faviconDropZone: document.querySelector("#faviconDropZone"),
+  faviconFileInput: document.querySelector("#faviconFileInput"),
+  pickFaviconButton: document.querySelector("#pickFaviconButton"),
   fileSummary: document.querySelector("#fileSummary"),
   sourcePreview: document.querySelector("#sourcePreview"),
   sourceName: document.querySelector("#sourceName"),
   sourceMeta: document.querySelector("#sourceMeta"),
+  faviconSummary: document.querySelector("#faviconSummary"),
+  faviconPreview: document.querySelector("#faviconPreview"),
+  faviconName: document.querySelector("#faviconName"),
+  faviconMeta: document.querySelector("#faviconMeta"),
   baseName: document.querySelector("#baseName"),
   fitMode: document.querySelector("#fitMode"),
   padding: document.querySelector("#padding"),
@@ -40,6 +43,17 @@ const els = {
   statusText: document.querySelector("#statusText"),
   resetButton: document.querySelector("#resetButton"),
 };
+
+function createEmptySource() {
+  return {
+    file: null,
+    url: "",
+    dataUrl: "",
+    text: "",
+    type: "",
+    image: null,
+  };
+}
 
 function renderSizeRows(rows = defaults) {
   els.sizesList.innerHTML = "";
@@ -131,7 +145,7 @@ function setStatus(text) {
   els.statusText.textContent = text;
 }
 
-async function handleFile(file) {
+async function handleFile(file, sourceKey = "logo") {
   if (!file) return;
   const isSupportedFile = ["image/png", "image/svg+xml"].includes(file.type) || /\.(png|svg)$/i.test(file.name);
   if (!isSupportedFile) {
@@ -141,25 +155,52 @@ async function handleFile(file) {
 
   try {
     clearGenerated();
-    state.file = file;
-    state.sourceType = /\.(svg)$/i.test(file.name) || file.type === "image/svg+xml" ? "svg" : "png";
-    if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
-    state.sourceUrl = URL.createObjectURL(file);
-    state.sourceDataUrl = await readDataUrl(file);
-    state.sourceText = state.sourceType === "svg" ? await file.text() : "";
-    state.sourceImage = await loadImage(state.sourceUrl);
+    const source = state[sourceKey];
+    releaseSource(source);
+    source.file = file;
+    source.type = /\.(svg)$/i.test(file.name) || file.type === "image/svg+xml" ? "svg" : "png";
+    source.url = URL.createObjectURL(file);
+    source.dataUrl = await readDataUrl(file);
+    source.text = source.type === "svg" ? await file.text() : "";
+    source.image = await loadImage(source.url);
 
-    els.sourcePreview.src = state.sourceUrl;
-    els.sourceName.textContent = file.name;
-    els.sourceMeta.textContent = `${state.sourceImage.naturalWidth || "Vector"} × ${state.sourceImage.naturalHeight || "Vector"} source`;
-    els.fileSummary.hidden = false;
-    els.generateButton.disabled = false;
-    els.baseName.value = sanitizeBaseName(file.name);
+    updateSourceSummary(sourceKey);
+    els.generateButton.disabled = !hasAnySource();
+    if (sourceKey === "logo") {
+      els.baseName.value = sanitizeBaseName(file.name);
+    }
     setStatus(`Ready to generate ${getRows().length} files.`);
   } catch (error) {
     resetWorkspace();
-    setStatus(error.message || "Could not read this logo file.");
+    setStatus(error.message || "Could not read this image file.");
   }
+}
+
+function releaseSource(source) {
+  if (source.url) URL.revokeObjectURL(source.url);
+  source.file = null;
+  source.url = "";
+  source.dataUrl = "";
+  source.text = "";
+  source.type = "";
+  source.image = null;
+}
+
+function updateSourceSummary(sourceKey) {
+  const source = state[sourceKey];
+  const summary = sourceKey === "favicon" ? els.faviconSummary : els.fileSummary;
+  const preview = sourceKey === "favicon" ? els.faviconPreview : els.sourcePreview;
+  const name = sourceKey === "favicon" ? els.faviconName : els.sourceName;
+  const meta = sourceKey === "favicon" ? els.faviconMeta : els.sourceMeta;
+
+  preview.src = source.url;
+  name.textContent = source.file.name;
+  meta.textContent = `${source.image.naturalWidth || "Vector"} × ${source.image.naturalHeight || "Vector"} source`;
+  summary.hidden = false;
+}
+
+function hasAnySource() {
+  return Boolean(state.logo.image || state.favicon.image);
 }
 
 function readDataUrl(file) {
@@ -181,7 +222,7 @@ function loadImage(url) {
 }
 
 async function generateAssets() {
-  if (!state.sourceImage) return;
+  if (!hasAnySource()) return;
 
   const rows = getRows();
   if (!rows.length) {
@@ -222,15 +263,30 @@ async function generateAssets() {
 }
 
 async function renderAsset(row, padding, fitMode) {
-  if (row.format === "svg") return renderSvg(row, padding, fitMode);
-  const pngAsset = await renderPng(row, padding, fitMode);
+  const source = getSourceForRow(row);
+  if (!source) {
+    throw new Error(isFaviconRow(row) ? "Upload a logo or favicon first." : "Upload a logo for this output.");
+  }
+  if (row.format === "svg") return renderSvg(row, padding, fitMode, source);
+  const pngAsset = await renderPng(row, padding, fitMode, source);
   if (row.format === "ico") {
     return createIco([pngAsset], ensureExtension(row.name, "ico"));
   }
   return pngAsset;
 }
 
-function renderPng(row, padding, fitMode) {
+function getSourceForRow(row) {
+  if (isFaviconRow(row)) {
+    return state.favicon.image ? state.favicon : state.logo.image ? state.logo : null;
+  }
+  return state.logo.image ? state.logo : null;
+}
+
+function isFaviconRow(row) {
+  return row.format === "ico" || /^favicon(?:[-.]|$)/i.test(row.name);
+}
+
+function renderPng(row, padding, fitMode, source) {
   return new Promise((resolve, reject) => {
     const canvas = document.createElement("canvas");
     const width = Math.round(row.width);
@@ -238,8 +294,8 @@ function renderPng(row, padding, fitMode) {
     const inset = Math.min(Math.max(0, padding), Math.floor(Math.min(width, height) / 2 - 1));
     const drawWidth = width - inset * 2;
     const drawHeight = height - inset * 2;
-    const sourceWidth = state.sourceImage.naturalWidth || width;
-    const sourceHeight = state.sourceImage.naturalHeight || height;
+    const sourceWidth = source.image.naturalWidth || width;
+    const sourceHeight = source.image.naturalHeight || height;
     const sourceRatio = sourceWidth / sourceHeight;
     const targetRatio = drawWidth / drawHeight;
 
@@ -263,7 +319,7 @@ function renderPng(row, padding, fitMode) {
     const y = inset + (drawHeight - imageHeight) / 2;
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
-    context.drawImage(state.sourceImage, x, y, imageWidth, imageHeight);
+    context.drawImage(source.image, x, y, imageWidth, imageHeight);
 
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -276,8 +332,8 @@ function renderPng(row, padding, fitMode) {
   });
 }
 
-function renderSvg(row, padding, fitMode) {
-  if (state.sourceType !== "svg" || !state.sourceText) {
+function renderSvg(row, padding, fitMode, source) {
+  if (source.type !== "svg" || !source.text) {
     throw new Error("True SVG export requires an SVG source file. PNG files can be resized to PNG or ICO only.");
   }
 
@@ -287,7 +343,7 @@ function renderSvg(row, padding, fitMode) {
   const drawWidth = width - inset * 2;
   const drawHeight = height - inset * 2;
   const parser = new DOMParser();
-  const documentSvg = parser.parseFromString(state.sourceText, "image/svg+xml");
+  const documentSvg = parser.parseFromString(source.text, "image/svg+xml");
   const parseError = documentSvg.querySelector("parsererror");
   const sourceSvg = documentSvg.querySelector("svg");
 
@@ -295,7 +351,7 @@ function renderSvg(row, padding, fitMode) {
     throw new Error("Could not read this SVG file as vector markup.");
   }
 
-  const sourceBox = getSvgViewBox(sourceSvg);
+  const sourceBox = getSvgViewBox(sourceSvg, source);
   const scale = fitMode === "cover"
     ? Math.max(drawWidth / sourceBox.width, drawHeight / sourceBox.height)
     : Math.min(drawWidth / sourceBox.width, drawHeight / sourceBox.height);
@@ -326,7 +382,7 @@ function renderSvg(row, padding, fitMode) {
   };
 }
 
-function getSvgViewBox(svg) {
+function getSvgViewBox(svg, source) {
   const viewBox = svg.getAttribute("viewBox");
   if (viewBox) {
     const values = viewBox.split(/[\s,]+/).map(Number);
@@ -335,8 +391,8 @@ function getSvgViewBox(svg) {
     }
   }
 
-  const width = parseSvgLength(svg.getAttribute("width")) || state.sourceImage.naturalWidth || 1;
-  const height = parseSvgLength(svg.getAttribute("height")) || state.sourceImage.naturalHeight || 1;
+  const width = parseSvgLength(svg.getAttribute("width")) || source.image.naturalWidth || 1;
+  const height = parseSvgLength(svg.getAttribute("height")) || source.image.naturalHeight || 1;
   return { x: 0, y: 0, width, height };
 }
 
@@ -547,22 +603,20 @@ function clearGenerated() {
 
 function resetWorkspace() {
   clearGenerated();
-  state.file = null;
-  state.sourceImage = null;
-  if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
-  state.sourceUrl = "";
-  state.sourceDataUrl = "";
-  state.sourceText = "";
-  state.sourceType = "";
+  releaseSource(state.logo);
+  releaseSource(state.favicon);
   els.fileInput.value = "";
+  els.faviconFileInput.value = "";
   els.fileSummary.hidden = true;
+  els.faviconSummary.hidden = true;
   els.baseName.value = "favicon";
   els.generateButton.disabled = true;
   renderSizeRows();
-  setStatus("Upload a logo to begin.");
+  setStatus("Upload a logo or favicon to begin.");
 }
 
-els.fileInput.addEventListener("change", (event) => handleFile(event.target.files[0]));
+els.fileInput.addEventListener("change", (event) => handleFile(event.target.files[0], "logo"));
+els.faviconFileInput.addEventListener("change", (event) => handleFile(event.target.files[0], "favicon"));
 els.generateButton.addEventListener("click", generateAssets);
 els.addSizeButton.addEventListener("click", () => addSizeRow());
 els.restoreSizesButton.addEventListener("click", () => {
@@ -596,20 +650,25 @@ els.downloadZipButton.addEventListener("click", async () => {
   downloadBlob(zip, `${sanitizeBaseName(els.baseName.value)}-logo-assets.zip`);
 });
 
-["dragenter", "dragover"].forEach((type) => {
-  els.dropZone.addEventListener(type, (event) => {
-    event.preventDefault();
-    els.dropZone.classList.add("is-dragging");
-  });
-});
+setupDropZone(els.dropZone, "logo");
+setupDropZone(els.faviconDropZone, "favicon");
 
-["dragleave", "drop"].forEach((type) => {
-  els.dropZone.addEventListener(type, (event) => {
-    event.preventDefault();
-    els.dropZone.classList.remove("is-dragging");
+function setupDropZone(zone, sourceKey) {
+  ["dragenter", "dragover"].forEach((type) => {
+    zone.addEventListener(type, (event) => {
+      event.preventDefault();
+      zone.classList.add("is-dragging");
+    });
   });
-});
 
-els.dropZone.addEventListener("drop", (event) => handleFile(event.dataTransfer.files[0]));
+  ["dragleave", "drop"].forEach((type) => {
+    zone.addEventListener(type, (event) => {
+      event.preventDefault();
+      zone.classList.remove("is-dragging");
+    });
+  });
+
+  zone.addEventListener("drop", (event) => handleFile(event.dataTransfer.files[0], sourceKey));
+}
 
 renderSizeRows();
