@@ -100,17 +100,30 @@ button {
   padding: 20px;
 }
 
+.upload-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.upload-column {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
 .upload-zone {
   position: relative;
   border: 1.5px dashed var(--border-strong);
   border-radius: var(--radius);
   background: linear-gradient(180deg, #fff, var(--panel-soft));
-  min-height: 132px;
+  min-height: 146px;
   display: grid;
   justify-items: center;
   align-content: center;
   text-align: center;
-  padding: 14px 16px;
+  padding: 12px;
   transition: border-color 160ms ease, background 160ms ease;
 }
 
@@ -162,27 +175,13 @@ button {
 
 .upload-zone p {
   margin-top: 4px;
+  font-size: 13px;
 }
 
 .upload-zone .secondary-button {
   min-height: 34px;
   margin-top: 10px;
   padding: 0 12px;
-}
-
-.small-upload-zone {
-  min-height: 118px;
-  padding: 12px 14px;
-}
-
-.small-upload-zone .upload-icon {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 6px;
-}
-
-.small-upload-zone h2 {
-  font-size: 16px;
 }
 
 .file-summary {
@@ -193,6 +192,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel-soft);
+  min-width: 0;
 }
 
 .source-preview {
@@ -522,6 +522,10 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 
+  .upload-group {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .output-panel {
     min-height: 420px;
   }
@@ -532,6 +536,7 @@ button:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .upload-group,
   .control-row,
   .sizes-table-head,
   .size-row {

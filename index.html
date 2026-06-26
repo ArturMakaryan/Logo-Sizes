@@ -21,49 +21,55 @@
 
       <section class="workspace" aria-label="Logo resizing workspace">
         <aside class="panel setup-panel">
-          <div class="upload-zone" id="dropZone">
-            <input id="fileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
-            <div class="upload-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" role="img">
-                <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
-                <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
-              </svg>
-            </div>
-            <h2>Attach logo</h2>
-            <p>Drop an SVG or PNG here, or choose a file.</p>
-            <button class="secondary-button" type="button" id="pickFileButton">Choose file</button>
-          </div>
+          <div class="upload-group">
+            <div class="upload-column">
+              <div class="upload-zone" id="dropZone">
+                <input id="fileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
+                <div class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img">
+                    <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
+                    <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
+                  </svg>
+                </div>
+                <h2>Attach logo</h2>
+                <p>For app icons and logo outputs.</p>
+                <button class="secondary-button" type="button" id="pickFileButton">Choose file</button>
+              </div>
 
-          <div class="file-summary" id="fileSummary" hidden>
-            <div class="source-preview">
-              <img id="sourcePreview" alt="Uploaded logo preview" />
+              <div class="file-summary" id="fileSummary" hidden>
+                <div class="source-preview">
+                  <img id="sourcePreview" alt="Uploaded logo preview" />
+                </div>
+                <div>
+                  <strong id="sourceName"></strong>
+                  <span id="sourceMeta"></span>
+                </div>
+              </div>
             </div>
-            <div>
-              <strong id="sourceName"></strong>
-              <span id="sourceMeta"></span>
-            </div>
-          </div>
 
-          <div class="upload-zone small-upload-zone" id="faviconDropZone">
-            <input id="faviconFileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
-            <div class="upload-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" role="img">
-                <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
-                <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
-              </svg>
-            </div>
-            <h2>Attach favicon</h2>
-            <p>Optional. Favicon rows will use this file.</p>
-            <button class="secondary-button" type="button" id="pickFaviconButton">Choose file</button>
-          </div>
+            <div class="upload-column">
+              <div class="upload-zone" id="faviconDropZone">
+                <input id="faviconFileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
+                <div class="upload-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" role="img">
+                    <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
+                    <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
+                  </svg>
+                </div>
+                <h2>Attach favicon</h2>
+                <p>Optional. Used for favicon rows.</p>
+                <button class="secondary-button" type="button" id="pickFaviconButton">Choose file</button>
+              </div>
 
-          <div class="file-summary" id="faviconSummary" hidden>
-            <div class="source-preview">
-              <img id="faviconPreview" alt="Uploaded favicon preview" />
-            </div>
-            <div>
-              <strong id="faviconName"></strong>
-              <span id="faviconMeta"></span>
+              <div class="file-summary" id="faviconSummary" hidden>
+                <div class="source-preview">
+                  <img id="faviconPreview" alt="Uploaded favicon preview" />
+                </div>
+                <div>
+                  <strong id="faviconName"></strong>
+                  <span id="faviconMeta"></span>
+                </div>
+              </div>
             </div>
           </div>
 
