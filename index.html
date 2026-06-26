@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logo Resize Admin</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>Logo Resize Admin</h1>
+          <p>Upload a PNG or SVG, generate favicon and logo assets, then download the ready-named files.</p>
+        </div>
+        <button class="ghost-button" id="resetButton" type="button" title="Reset workspace">
+          <span aria-hidden="true">↺</span>
+          Reset
+        </button>
+      </header>
+
+      <section class="workspace" aria-label="Logo resizing workspace">
+        <aside class="panel setup-panel">
+          <div class="upload-zone" id="dropZone">
+            <input id="fileInput" type="file" accept=".png,.svg,image/png,image/svg+xml" />
+            <div class="upload-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" role="img">
+                <path d="M12 15V4m0 0 4.2 4.2M12 4 7.8 8.2" />
+                <path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5" />
+              </svg>
+            </div>
+            <h2>Attach logo</h2>
+            <p>Drop an SVG or PNG here, or choose a file.</p>
+            <button class="secondary-button" type="button" id="pickFileButton">Choose file</button>
+          </div>
+
+          <div class="file-summary" id="fileSummary" hidden>
+            <div class="source-preview">
+              <img id="sourcePreview" alt="Uploaded logo preview" />
+            </div>
+            <div>
+              <strong id="sourceName"></strong>
+              <span id="sourceMeta"></span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="baseName">Base file name</label>
+            <input id="baseName" type="text" value="favicon" spellcheck="false" />
+          </div>
+
+          <div class="control-row">
+            <div class="control-group">
+              <label for="fitMode">Fit mode</label>
+              <select id="fitMode">
+                <option value="contain">Contain</option>
+                <option value="cover">Cover</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="padding">Padding</label>
+              <input id="padding" type="number" min="0" max="40" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="sizes-header">
+            <h2>Output sizes</h2>
+            <div class="size-actions">
+              <button class="text-button" id="addSizeButton" type="button">Add size</button>
+              <button class="text-button" id="restoreSizesButton" type="button">Restore defaults</button>
+            </div>
+          </div>
+
+          <div class="sizes-table-head" aria-hidden="true">
+            <span>Width</span>
+            <span>Height</span>
+            <span>Format</span>
+            <span>File name</span>
+          </div>
+          <div class="sizes-list" id="sizesList" aria-label="Output size list"></div>
+
+          <button class="primary-button" id="generateButton" type="button" disabled>
+            <span aria-hidden="true">⚙</span>
+            Generate files
+          </button>
+        </aside>
+
+        <section class="panel output-panel">
+          <div class="output-header">
+            <div>
+              <h2>Generated assets</h2>
+              <p id="statusText">Upload a logo to begin.</p>
+            </div>
+            <button class="primary-button compact" id="downloadZipButton" type="button" disabled>
+              <span aria-hidden="true">↓</span>
+              Download zip
+            </button>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <rect x="13" y="13" width="38" height="38" rx="8" />
+                <path d="M24 35.5 30 29l5 5 4-4.5 6 7" />
+                <circle cx="26" cy="25" r="3" />
+              </svg>
+            </div>
+            <h3>No files generated yet</h3>
+            <p>Your favicon and logo sizes will appear here with previews, names, and download buttons.</p>
+          </div>
+
+          <div class="asset-list" id="assetGrid" hidden></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
